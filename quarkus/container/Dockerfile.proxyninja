@@ -42,10 +42,13 @@
 # The UBI bases are pinned to the same index digests as proxy-ninja's ECR
 # mirrors (ubi9, ubi9-micro).
 
-FROM registry.access.redhat.com/ubi9@sha256:e45746866f611d164042b961cd83f1093c4fdb422d9b99fcf23ff951626044f8 AS ubi-micro-build
-
+# Global defaults, visible to every stage that re-declares them.
 ARG KEYCLOAK_VERSION=26.6.10
 ARG KEYCLOAK_DIST=keycloak-26.6.10.tar.gz
+
+FROM registry.access.redhat.com/ubi9@sha256:e45746866f611d164042b961cd83f1093c4fdb422d9b99fcf23ff951626044f8 AS ubi-micro-build
+
+ARG KEYCLOAK_DIST
 
 RUN dnf install -y tar gzip
 
@@ -89,9 +92,13 @@ ENTRYPOINT [ "/opt/keycloak/bin/kc.sh" ]
 ARG KEYCLOAK_VERSION
 ARG VCS_REF=""
 
+# Overrides the UBI base labels that would otherwise describe the base image
+# (version, release, vcs-ref).
 LABEL maintainer="proxyninja" \
       name="keycloak" \
       version=${KEYCLOAK_VERSION} \
+      release="" \
+      vcs-ref=${VCS_REF} \
       summary="Keycloak ${KEYCLOAK_VERSION} with proxyninja patches" \
       org.opencontainers.image.title="Keycloak Server (proxyninja)" \
       org.opencontainers.image.version=${KEYCLOAK_VERSION} \
